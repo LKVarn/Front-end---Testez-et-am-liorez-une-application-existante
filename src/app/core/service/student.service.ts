@@ -57,4 +57,18 @@ export class StudentService {
       }
     });
   }
+
+  deleteStudent(id: number | string): Observable<void> {
+    const token = sessionStorage.getItem('token');
+
+    return this.httpClient.delete<void>(
+      `/api/students/${encodeURIComponent(String(id))}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+
 }

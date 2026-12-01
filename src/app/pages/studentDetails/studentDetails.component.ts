@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Student, StudentService } from '../../core/service/student.service';
 
 @Component({
@@ -13,6 +13,11 @@ import { Student, StudentService } from '../../core/service/student.service';
 export class StudentDetailsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private studentService = inject(StudentService);
+  confirmDelete = this.route.snapshot.queryParamMap.get('confirmDelete') === 'true';
+  private router = inject(Router);
+
+  isDeleting = false;
+
 
   student: Student | null = null;
   isLoading = true;
@@ -20,6 +25,7 @@ export class StudentDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     const studentId = this.route.snapshot.paramMap.get('id');
+
 
     if (!studentId) {
       this.errorMessage = 'Identifiant de l’étudiant manquant.';
@@ -39,4 +45,26 @@ export class StudentDetailsComponent implements OnInit {
       }
     });
   }
+
+  onDeleteStudent(): void {
+  if (!this.student || this.isDeleting) {
+    return;
+  }
+
+  this.isDeleting = true;
+
+  this.studentService.deleteStudent(this.student.id).subscribe({
+    next: () => {
+      this.router.navigate(['/dashboard/userList']);
+    },
+    error: (error: unknown) => {
+      console.error('Student deletion failed:', error);
+      this.errorMessage = 'Impossible de supprimer cet étudiant.';
+      this.isDeleting = false;
+    }
+  });
+}
+
+
+
 }
