@@ -36,7 +36,7 @@
         <dd>{{ student.firstVisit | date: 'dd/MM/yyyy HH:mm' }}</dd>
       </div>
     </dl>
+      <button class="btnaction" [routerLink]="['/dashboard/userList/ModifyStudent', student.id]">Modifier</button>
   }
-
   <a class="back-link" routerLink="/dashboard/userList">Retour à la liste des étudiants</a>
 </main>
